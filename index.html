@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Earn Rewards BD</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: linear-gradient(165deg, #030612 0%, #090f28 52%, #1e0e42 100%);
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.14);
+      --cyan: #00d4ff; --blue: #3b82f6; --green: #10b981;
+      --amber: #f59e0b; --rose: #f43f5e; --muted: rgba(226, 232, 240, 0.72);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif; color: #f8fafc; background: var(--bg);
+      background-attachment: fixed; min-height: 100vh; display: flex; justify-content: center;
+    }
+    .app { width: 100%; max-width: 480px; padding: 14px 15px 96px; }
+    .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--cyan), #8b5cf6); color: #040714; font-weight: 800; font-size: 1.1rem;
+    }
+    .card {
+      background: var(--glass); border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px; backdrop-filter: blur(18px); margin-bottom: 13px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(14,30,78,0.95), rgba(70,26,140,0.88), rgba(8,120,148,0.78));
+      border: 1px solid rgba(0,212,255,0.4); border-radius: 24px; padding: 18px; margin-bottom: 13px;
+    }
+    .h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+    .h2 { font-size: 1.02rem; font-weight: 700; margin-bottom: 8px; }
+    .muted { color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+    .tile { background: rgba(4,7,20,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 10px 12px; }
+    .val { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
+    .btn {
+      width: 100%; border: none; border-radius: 14px; padding: 12px 15px; font-family: inherit;
+      font-size: 0.93rem; font-weight: 700; color: #fff; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-cyan { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #040714; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-amber { background: linear-gradient(135deg, #fbbf24, #ea580c); color: #040714; }
+    .btn-tg { background: linear-gradient(135deg, #29b6f6, #0288d1); }
+    .btn-out { background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
+    .btn-err { background: rgba(244,63,94,0.18); border: 1px solid rgba(244,63,94,0.4); color: #fda4af; }
+    .btn-sm { width: auto; padding: 7px 13px; font-size: 0.8rem; border-radius: 11px; }
+    .input {
+      width: 100%; padding: 12px 14px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(4,7,20,0.62); color: #fff; font-family: inherit; font-size: 0.94rem;
+      outline: none; margin-bottom: 10px;
+    }
+    .input:focus { border-color: var(--cyan); }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px;
+      background: rgba(4,7,20,0.45); padding: 4px; border-radius: 14px; border: 1px solid var(--border);
+    }
+    .auth-tab {
+      padding: 9px; border-radius: 10px; border: none; background: transparent;
+      color: var(--muted); font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+    .auth-tab.active { background: rgba(0,212,255,0.2); color: var(--cyan); }
+    .row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .row:last-child { border-bottom: none; padding-bottom: 0; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .b-warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .b-ok { background: rgba(16,185,129,0.2); color: #34d399; }
+    .b-err { background: rgba(244,63,94,0.2); color: #fb7185; }
+    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 11px; }
+    .chip {
+      padding: 7px 14px; border-radius: 999px; font-size: 0.83rem; font-weight: 600;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--muted); cursor: pointer;
+    }
+    .chip.active { border-color: var(--cyan); background: rgba(0,212,255,0.18); color: var(--cyan); }
+    .track { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 8px 0; }
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width 0.35s; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .nav {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 22px); max-width: 458px; background: rgba(10,14,34,0.92);
+      border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(20px);
+      border-radius: 22px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 5px; z-index: 40;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted); font-family: inherit;
+      font-size: 0.72rem; font-weight: 600; padding: 7px 2px; border-radius: 16px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-btn.active { color: var(--cyan); background: rgba(0,212,255,0.16); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(3,6,18,0.85); backdrop-filter: blur(10px);
+      display: none; place-items: center; padding: 16px; z-index: 80;
+    }
+    .modal-bg.show { display: grid; }
+    .modal {
+      width: 100%; max-width: 400px; background: linear-gradient(165deg, #10183d, #23104c);
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 24px; padding: 20px;
+    }
+    .loader {
+      position: fixed; inset: 0; background: rgba(4,7,20,0.75); display: none; place-items: center; z-index: 100;
+    }
+    .loader.show { display: grid; }
+    .spin {
+      width: 42px; height: 42px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.15);
+      border-top-color: var(--cyan); animation: rot 0.8s linear infinite;
+    }
+    @keyframes rot { to { transform: rotate(360deg); } }
+    .toast {
+      position: fixed; top: 15px; left: 50%; transform: translateX(-50%) translateY(-90px);
+      background: #0f172a; border: 1px solid var(--cyan); color: #fff; padding: 10px 16px;
+      border-radius: 12px; font-size: 0.85rem; font-weight: 600; z-index: 120;
+      transition: transform 0.3s; max-width: 90%; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="logo">৳</div>
+      <div>
+        <div style="font-weight:700; font-size:1.05rem;">Earn Rewards BD</div>
+        <div style="font-size:0.68rem; color:var(--cyan); font-weight:700;">OFFICIAL REWARDS</div>
+      </div>
+    </header>
+
+    <section id="authScreen">
+      <div class="card" style="text-align:center;">
+        <h1 class="h1">Earn Rewards BD-তে স্বাগতম</h1>
+        <p class="muted" style="margin-bottom:14px;">মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন বা রেজিস্টার করুন।</p>
+        <div class="tabs">
+          <button class="auth-tab active" data-atab="login" type="button">লগইন</button>
+          <button class="auth-tab" data-atab="register" type="button">রেজিস্টার</button>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <input id="loginPhone" class="input" type="tel" inputmode="tel" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" />
+          <input id="loginPass" class="input" type="password" placeholder="পাসওয়ার্ড" />
+          <button id="loginSubmitBtn" class="btn btn-cyan" type="submit">লগইন করুন</button>
+        </form>
+
+        <form id="registerForm" class="hidden" novalidate>
+          <input id="regName" class="input" type="text" placeholder="আপনার পুরো নাম" />
+          <input id="regPhone" class="input" type="tel" inputmode="tel" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" />
+          <input id="regPass" class="input" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" />
+          <input id="regPassConfirm" class="input" type="password" placeholder="পুনরায় পাসওয়ার্ড দিন" />
+          <button id="regSubmitBtn" class="btn btn-green" type="submit">রেজিস্টার করুন</button>
+        </form>
+
+        <a href="https://t.me/az_incame" target="_blank" rel="noopener noreferrer" class="btn btn-tg btn-sm" style="width:100%; margin-top:12px;">
+          টেলিগ্রাম চ্যানেল (@az_incame)
+        </a>
+      </div>
+    </section>
+
+    <main id="appMain" class="hidden">
+      <div id="suspendedBanner" class="card hidden" style="border-color:var(--rose); background:rgba(244,63,94,0.18); color:#fecdd3;">
+        ⚠️ আপনার অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে। টেলিগ্রামে (@az_incame) যোগাযোগ করুন।
+      </div>
+
+      <section id="view-home" class="view active">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:11px;">
+          <div>
+            <div class="muted" style="font-size:0.78rem;">স্বাগতম,</div>
+            <div id="homeName" style="font-size:1.2rem; font-weight:700;">Member</div>
+          </div>
+          <button id="btnQuickWithdraw" class="btn btn-green btn-sm" type="button">উত্তোলন</button>
+        </div>
+
+        <div class="hero">
+          <div class="muted" style="font-size:0.8rem;">ওয়ালেট ব্যালেন্স</div>
+          <div id="homeBalMain" style="font-size:2rem; font-weight:700;">৳0.00</div>
+          <div id="homeBalUsdSub" style="font-size:0.86rem; color:var(--cyan); font-weight:700;">$0.00 USD</div>
+          <div class="grid-2">
+            <div class="tile"><div class="muted" style="font-size:0.73rem;">আজকের আয়</div><div id="homeTodayEarn" class="val" style="color:var(--green);">৳0.00</div></div>
+            <div class="tile"><div class="muted" style="font-size:0.73rem;">আজকের অ্যাড</div><div id="homeTodayAds" class="val" style="color:var(--amber);">0 / 20</div></div>
+            <div class="tile"><div class="muted" style="font-size:0.73rem;">বাকি অ্যাড</div><div id="homeRemAds" class="val" style="color:#c4b5fd;">20</div></div>
+            <div class="tile"><div class="muted" style="font-size:0.73rem;">মোট আয়</div><div id="homeLifetime" class="val" style="color:var(--cyan);">$0.00</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-color:rgba(16,185,129,0.4);">
+          <div>
+            <div style="font-weight:700;">🎁 দৈনিক ফ্রি বোনাস</div>
+            <div class="muted" style="font-size:0.76rem;">প্রতিদিন ১ বার +$0.01 সংগ্রহ করুন</div>
+          </div>
+          <button id="btnClaimDaily" class="btn btn-green btn-sm" type="button">বোনাস নিন</button>
+        </div>
+
+        <div class="card" style="border-color:rgba(245,158,11,0.38);">
+          <div style="font-weight:700; color:#fbbf24; font-size:0.86rem; margin-bottom:4px;">📢 অফিশিয়াল নোটিশ</div>
+          <div id="homeNoticeBox" style="font-size:0.84rem; color:#fde68a;">স্বাগতম Earn Rewards BD-তে!</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div class="h2" style="margin:0;">চলমান স্পন্সরড টাস্ক</div>
+            <button id="btnSeeAllTasks" class="btn btn-out btn-sm" type="button">সব দেখুন</button>
+          </div>
+          <div id="homeTasksPreview"></div>
+        </div>
+      </section>
+
+      <section id="view-tasks" class="view">
+        <div class="h1">Watch & Earn</div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.86rem;">
+            <span>আজকের অগ্রগতি</span>
+            <span id="tasksProgressText" style="color:var(--cyan);">0 / 20</span>
+          </div>
+          <div class="track"><div id="tasksProgressBar" class="bar"></div></div>
+          <div id="tasksRemainingText" style="font-size:0.82rem; color:var(--amber); font-weight:700;">Remaining: 20</div>
+        </div>
+        <div id="tasksList"></div>
+      </section>
+
+      <section id="view-wallet" class="view">
+        <div class="h1">আমার ওয়ালেট</div>
+        <div class="hero">
+          <div class="row"><span class="muted">উপলব্ধ ব্যালেন্স</span><strong id="walAvail" style="color:var(--cyan);">$0.00 (৳0.00)</strong></div>
+          <div class="row"><span class="muted">পেন্ডিং ব্যালেন্স</span><strong id="walPend" style="color:var(--amber);">$0.00</strong></div>
+          <div class="row"><span class="muted">মোট উত্তোলন</span><strong id="walWithdrawn">$0.00</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="h2">টাকা উত্তোলন অনুরোধ</div>
+          <div class="chip-row" id="methodChips">
+            <button class="chip active" data-method="bKash" type="button">bKash</button>
+            <button class="chip" data-method="Nagad" type="button">Nagad</button>
+            <button class="chip" data-method="Binance Pay" type="button">Binance Pay</button>
+          </div>
+          <form id="withdrawForm" novalidate>
+            <input id="wAccount" class="input" type="text" placeholder="bKash / Nagad নম্বর বা Binance ID" />
+            <input id="wAmount" class="input" type="number" step="0.01" placeholder="পরিমাণ ($ USD)" />
+            <div id="wMinHint" class="muted" style="margin:-4px 0 10px; font-size:0.78rem;">সর্বনিম্ন উত্তোলন: $1.00 USD</div>
+            <button id="wSubmitBtn" class="btn btn-green" type="submit">উত্তোলন অনুরোধ পাঠান</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="h2">উত্তোলন ইতিহাস</div>
+          <div id="wHistList"></div>
+        </div>
+
+        <div class="card">
+          <div class="h2">সাম্প্রতিক লেনদেন</div>
+          <div id="txList"></div>
+        </div>
+      </section>
+
+      <section id="view-profile" class="view">
+        <div class="card">
+          <div id="profName" class="h1">Member</div>
+          <div id="profPhone" class="muted">+8801...</div>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+            <span id="profUid" class="muted" style="font-size:0.72rem; word-break:break-all;">UID: -</span>
+            <button id="btnCopyUid" class="btn btn-out btn-sm" type="button">কপি</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row"><span class="muted">ওয়ালেট ব্যালেন্স</span><strong id="profBal" style="color:var(--cyan);">$0.00</strong></div>
+          <div class="row"><span class="muted">মোট আয়</span><strong id="profLife" style="color:var(--green);">$0.00</strong></div>
+        </div>
+
+        <div class="card" style="display:grid; gap:10px;">
+          <a href="https://t.me/az_incame" target="_blank" rel="noopener noreferrer" class="btn btn-tg">টেলিগ্রাম সাপোর্ট (@az_incame)</a>
+          <button id="btnLogout" class="btn btn-err" type="button">লগআউট</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav id="bottomNav" class="nav hidden">
+    <button class="nav-btn active" data-target="view-home" type="button">🏠<span>হোম</span></button>
+    <button class="nav-btn" data-target="view-tasks" type="button">▶<span>টাস্ক</span></button>
+    <button class="nav-btn" data-target="view-wallet" type="button">💳<span>ওয়ালেট</span></button>
+    <button class="nav-btn" data-target="view-profile" type="button">👤<span>প্রোফাইল</span></button>
+  </nav>
+
+  <div id="taskModal" class="modal-bg">
+    <div class="modal">
+      <div id="tmWorkView">
+        <span class="badge b-warn" id="tmSponsor">Sponsored</span>
+        <h3 class="h1" id="tmTitle" style="margin-top:8px;">Task</h3>
+        <p class="muted" id="tmInstructions" style="margin:6px 0 10px;">অ্যাড খুলে কমপক্ষে ৫ সেকেন্ড অপেক্ষা করে ভেরিফাই করুন।</p>
+        <div id="tmProgressWrap" class="track hidden"><div id="tmProgressFill" class="bar"></div></div>
+        <button id="tmOpenBtn" type="button" class="btn btn-amber" style="margin-bottom:9px;">অ্যাড দেখুন</button>
+        <button id="tmVerifyBtn" type="button" class="btn btn-green" disabled style="margin-bottom:9px;">ভেরিফিকেশন সম্পন্ন করুন</button>
+        <button id="tmCloseBtn" type="button" class="btn btn-out">বন্ধ করুন</button>
+      </div>
+      <div id="tmResultView" class="hidden" style="text-align:center;">
+        <div style="font-size:2.4rem;">✅</div>
+        <h3 class="h1" style="color:var(--green);">Task Completed!</h3>
+        <div id="tmRewardText" style="font-size:1.7rem; font-weight:700; color:var(--cyan); margin:8px 0 14px;">+$0.05</div>
+        <button id="tmNextBtn" type="button" class="btn btn-cyan" style="margin-bottom:9px;">পরবর্তী টাস্ক</button>
+        <button id="tmDoneCloseBtn" type="button" class="btn btn-out">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loader" class="loader"><div class="spin"></div></div>
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      updateProfile, setPersistence, browserLocalPersistence, browserSessionPersistence,
+      inMemoryPersistence, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      initializeFirestore, doc, getDoc, setDoc, runTransaction,
+      collection, query, where, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA--i-_Jv7wUFniV6FJsqbk-n4r8NDMb_I",
+      authDomain: "addd-75625.firebaseapp.com",
+      databaseURL: "https://addd-75625-default-rtdb.firebaseio.com",
+      projectId: "addd-75625",
+      storageBucket: "addd-75625.firebasestorage.app",
+      messagingSenderId: "823943996972",
+      appId: "1:823943996972:android:5d9918717447adb25c9389"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+    const persistenceReady = Promise.race([
+      setPersistence(auth, browserLocalPersistence)
+        .catch(() => setPersistence(auth, browserSessionPersistence))
+        .catch(() => setPersistence(auth, inMemoryPersistence))
+        .catch(() => {}),
+      new Promise(r => setTimeout(r, 400))
+    ]);
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const showLoad = (v) => $("loader").classList.toggle("show", v);
+    const tsMs = (ts) => ts?.toMillis ? ts.toMillis() : (ts?.seconds ? ts.seconds * 1000 : 0);
+    const todayDhaka = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+    const fmtUsd = (v) => `$${Number(v || 0).toFixed(2)}`;
+    const fmtBdt = (usd) => `৳${(Number(usd || 0) * Number(state.settings.usdToBdtRate || 120)).toFixed(2)}`;
+
+    function toast(msg) {
+      const t = $("toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(t._id); t._id = setTimeout(() => t.classList.remove("show"), 3500);
+    }
+
+    function normalizeBdE164(raw) {
+      if (!raw) return null;
+      let d = String(raw).replace(/[০-৯]/g, c => "০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/\D/g, "");
+      if (d.startsWith("0088")) d = d.slice(4);
+      else if (d.startsWith("88")) d = d.slice(2);
+      if (d.startsWith("1") && d.length === 10) d = "0" + d;
+      return /^01[3-9]\d{8}$/.test(d) ? `+88${d}` : null;
+    }
+
+    const state = {
+      user: null, profile: null, tasks: [], todayCompletions: [], transactions: [], withdrawals: [],
+      withdrawMethod: "bKash", activeTask: null, destOpenedAt: 0, timerId: null,
+      settings: {
+        campaignActive: true, dailyTaskLimit: 20, defaultRewardUsd: 0.05,
+        usdToBdtRate: 120, minWithdrawalUsd: 1.0,
+        noticeMessage: "সঠিকভাবে টাস্ক সম্পন্ন করলেই রিওয়ার্ড ব্যালেন্সে যুক্ত হবে।"
+      }
+    };
+
+    function nav(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      $(id).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.target === id));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    let isAuthBusy = false, isRegistering = false, unsubs = [];
+    const clearListeners = () => { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; };
+
+    document.querySelectorAll(".auth-tab").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".auth-tab").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      $("loginForm").classList.toggle("hidden", b.dataset.atab !== "login");
+      $("registerForm").classList.toggle("hidden", b.dataset.atab !== "register");
+    }));
+
+    function defaultProfile(uid, name, phone) {
+      return {
+        uid, displayName: name || "Member", phoneNumber: phone || "",
+        availableBalanceUsd: 0, pendingBalanceUsd: 0, totalEarningsUsd: 0, totalWithdrawnUsd: 0,
+        todayCompletedCount: 0, todayEarningsUsd: 0, lastTaskDateDhaka: todayDhaka(),
+        lastCheckInDateDhaka: "", isSuspended: false, createdAt: serverTimestamp()
+      };
+    }
+
+    async function ensureUserProfileBg(user) {
+      if (!user) return;
+      try {
+        const ref = doc(db, "users", user.uid);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          const phone = user.email ? `+${user.email.split("@")[0]}` : "";
+          await setDoc(ref, defaultProfile(user.uid, user.displayName || "Member", phone));
+        }
+      } catch (e) {
+        console.warn("Profile bg sync:", e?.code || e);
+      }
+    }
+
+    function enterAppImmediately(user) {
+      $("authScreen").classList.add("hidden");
+      $("appMain").classList.remove("hidden");
+      $("bottomNav").classList.remove("hidden");
+      showLoad(false);
+
+      if (!state.profile) {
+        try {
+          const cached = localStorage.getItem(`er_prof_${user.uid}`);
+          if (cached) state.profile = JSON.parse(cached);
+        } catch {}
+      }
+      if (!state.profile) {
+        const phone = user.email ? `+${user.email.split("@")[0]}` : "";
+        state.profile = defaultProfile(user.uid, user.displayName || "Member", phone);
+      }
+      renderAll();
+    }
+
+    $("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isAuthBusy) return;
+      const name = $("regName").value.trim(), phone = normalizeBdE164($("regPhone").value);
+      const p1 = $("regPass").value, p2 = $("regPassConfirm").value;
+      if (name.length < 2) return toast("আপনার পুরো নাম দিন।");
+      if (!phone) return toast("সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।");
+      if (p1.length < 6) return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+      if (p1 !== p2) return toast("দুটি পাসওয়ার্ড এক হয়নি।");
+
+      isAuthBusy = isRegistering = true;
+      $("regSubmitBtn").disabled = true;
+      showLoad(true);
+      try {
+        await persistenceReady;
+        const cred = await createUserWithEmailAndPassword(auth, `${phone.replace(/\D/g, "")}@earnrewardsbd.app`, p1);
+        const prof = defaultProfile(cred.user.uid, name, phone);
+        state.profile = prof;
+        enterAppImmediately(cred.user);
+        toast("রেজিস্ট্রেশন সফল হয়েছে!");
+        $("registerForm").reset();
+        updateProfile(cred.user, { displayName: name }).catch(() => {});
+        setDoc(doc(db, "users", cred.user.uid), prof).catch(() => {});
+      } catch (err) {
+        toast(err?.code === "auth/email-already-in-use" ? "এই নম্বরে আগেই অ্যাকাউন্ট আছে, লগইন করুন।" : (err?.message || "রেজিস্ট্রেশন ব্যর্থ।"));
+      } finally {
+        isAuthBusy = isRegistering = false;
+        $("regSubmitBtn").disabled = false;
+        showLoad(false);
+      }
+    });
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isAuthBusy) return;
+      const phone = normalizeBdE164($("loginPhone").value), pass = $("loginPass").value;
+      if (!phone || !pass) return toast("সঠিক মোবাইল নম্বর ও পাসওয়ার্ড দিন।");
+
+      isAuthBusy = true;
+      $("loginSubmitBtn").disabled = true;
+      showLoad(true);
+      try {
+        await persistenceReady;
+        const cred = await signInWithEmailAndPassword(auth, `${phone.replace(/\D/g, "")}@earnrewardsbd.app`, pass);
+        enterAppImmediately(cred.user);
+        toast("লগইন সফল হয়েছে!");
+        $("loginForm").reset();
+      } catch (err) {
+        toast("মোবাইল নম্বর বা পাসওয়ার্ড ভুল হয়েছে।");
+      } finally {
+        isAuthBusy = false;
+        $("loginSubmitBtn").disabled = false;
+        showLoad(false);
+      }
+    });
+
+    function attachListeners(uid) {
+      clearListeners();
+      unsubs.push(onSnapshot(doc(db, "users", uid), s => {
+        if (s.exists()) {
+          state.profile = s.data();
+          try { localStorage.setItem(`er_prof_${uid}`, JSON.stringify(state.profile)); } catch {}
+          renderAll();
+        }
+      }, () => {}));
+
+      ["app", "global"].forEach(id => unsubs.push(onSnapshot(doc(db, "settings", id), s => {
+        if (s.exists()) { state.settings = { ...state.settings, ...s.data() }; renderAll(); }
+      }, () => {})));
+
+      unsubs.push(onSnapshot(collection(db, "tasks"), s => {
+        state.tasks = s.docs.map(d => ({ id: d.id, ...d.data() }))
+          .filter(t => t.active !== false && t.isActive !== false)
+          .sort((a, b) => (Number(a.order || 0) - Number(b.order || 0)) || (tsMs(b.createdAt) - tsMs(a.createdAt)));
+        renderAll();
+      }, () => {}));
+
+      unsubs.push(onSnapshot(query(collection(db, "completions"), where("uid", "==", uid)), s => {
+        const td = todayDhaka();
+        state.todayCompletions = s.docs.map(d => d.data()).filter(c => c.dateDhaka === td);
+        renderAll();
+      }, () => {}));
+
+      unsubs.push(onSnapshot(query(collection(db, "transactions"), where("uid", "==", uid)), s => {
+        state.transactions = s.docs.map(d => d.data()).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
+        renderAll();
+      }, () => {}));
+
+      unsubs.push(onSnapshot(query(collection(db, "withdrawals"), where("uid", "==", uid)), s => {
+        state.withdrawals = s.docs.map(d => d.data()).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
+        renderAll();
+      }, () => {}));
+    }
+
+    function getTodayStats() {
+      const p = state.profile || {}, td = todayDhaka(), limit = Number(state.settings.dailyTaskLimit || 20);
+      const done = Math.max(p.lastTaskDateDhaka === td ? Number(p.todayCompletedCount || 0) : 0, state.todayCompletions.length);
+      const todayEarn = p.lastTaskDateDhaka === td ? Number(p.todayEarningsUsd || 0) : 0;
+      return { limit, done, remaining: Math.max(0, limit - done), todayEarn };
+    }
+
+    function renderAll() {
+      if (!state.user) return;
+      const p = state.profile || {}, avail = Number(p.availableBalanceUsd || 0), life = Number(p.totalEarningsUsd || 0);
+      const { limit, done, remaining, todayEarn } = getTodayStats();
+      const td = todayDhaka(), minW = Number(state.settings.minWithdrawalUsd || 1.0);
+
+      $("suspendedBanner").classList.toggle("hidden", !p.isSuspended);
+      $("homeName").textContent = p.displayName || state.user.displayName || "Member";
+      $("homeBalMain").textContent = fmtBdt(avail);
+      $("homeBalUsdSub").textContent = `${fmtUsd(avail)} USD`;
+      $("homeTodayEarn").textContent = fmtBdt(todayEarn);
+      $("homeTodayAds").textContent = `${done} / ${limit}`;
+      $("homeRemAds").textContent = `${remaining}`;
+      $("homeLifetime").textContent = fmtUsd(life);
+      $("homeNoticeBox").textContent = state.settings.noticeMessage || "";
+
+      const claimed = p.lastCheckInDateDhaka === td;
+      $("btnClaimDaily").disabled = !!p.isSuspended || claimed;
+      $("btnClaimDaily").textContent = claimed ? "নেওয়া হয়েছে ✅" : "বোনাস নিন";
+
+      $("tasksProgressText").textContent = `${done} / ${limit}`;
+      $("tasksProgressBar").style.width = `${limit ? Math.min(100, (done / limit) * 100) : 0}%`;
+      $("tasksRemainingText").textContent = `Remaining: ${remaining}`;
+
+      if (state.settings.campaignActive === false) {
+        $("homeTasksPreview").innerHTML = $("tasksList").innerHTML = `<div class="muted">ক্যাম্পেইন সাময়িকভাবে বন্ধ আছে।</div>`;
+      } else if (!state.tasks.length) {
+        $("homeTasksPreview").innerHTML = $("tasksList").innerHTML = `<div class="muted">কোনো সক্রিয় টাস্ক নেই।</div>`;
+      } else {
+        const row = (t) => {
+          const rw = Number(t.rewardUsd ?? state.settings.defaultRewardUsd ?? 0.05);
+          const off = p.isSuspended || remaining <= 0;
+          return `<div class="row">
+            <div><strong>${esc(t.title || "Task")}</strong><div style="font-size:0.78rem; color:var(--green);">+${fmtUsd(rw)} (${fmtBdt(rw)})</div></div>
+            <button class="btn btn-cyan btn-sm start-task" data-tid="${esc(t.id)}" ${off ? "disabled" : ""} type="button">${remaining <= 0 ? "সীমা শেষ" : "শুরু করুন"}</button>
+          </div>`;
+        };
+        $("homeTasksPreview").innerHTML = state.tasks.slice(0, 3).map(row).join("");
+        $("tasksList").innerHTML = `<div class="card">${state.tasks.map(row).join("")}</div>`;
+        document.querySelectorAll(".start-task").forEach(b => b.addEventListener("click", () => {
+          const t = state.tasks.find(x => x.id === b.dataset.tid);
+          if (t) openTaskModal(t);
+        }));
+      }
+
+      $("walAvail").textContent = `${fmtUsd(avail)} (${fmtBdt(avail)})`;
+      $("walPend").textContent = fmtUsd(p.pendingBalanceUsd || 0);
+      $("walWithdrawn").textContent = fmtUsd(p.totalWithdrawnUsd || 0);
+      $("wMinHint").textContent = `সর্বনিম্ন উত্তোলন: ${fmtUsd(minW)} (${fmtBdt(minW)})`;
+      $("wSubmitBtn").disabled = !!p.isSuspended;
+
+      $("wHistList").innerHTML = state.withdrawals.length ? state.withdrawals.map(w => `
+        <div class="row">
+          <div><strong>${esc(w.method)} (${esc(w.accountNumber)})</strong><div class="muted" style="font-size:0.75rem;">${fmtUsd(w.amountUsd)}</div></div>
+          <span class="badge ${w.status === "approved" || w.status === "paid" ? "b-ok" : w.status === "rejected" ? "b-err" : "b-warn"}">${esc(w.status || "pending")}</span>
+        </div>`).join("") : `<div class="muted">কোনো উত্তোলন নেই।</div>`;
+
+      $("txList").innerHTML = state.transactions.length ? state.transactions.slice(0, 15).map(tx => `
+        <div class="row">
+          <div><div style="font-size:0.86rem; font-weight:600;">${esc(tx.title || "Reward")}</div><div class="muted" style="font-size:0.72rem;">${esc(tx.status || "")}</div></div>
+          <strong style="color:${Number(tx.amountUsd) >= 0 ? "var(--green)" : "var(--amber)"};">${Number(tx.amountUsd) >= 0 ? "+" : ""}${Number(tx.amountUsd || 0).toFixed(2)}$</strong>
+        </div>`).join("") : `<div class="muted">কোনো লেনদেন নেই।</div>`;
+
+      $("profName").textContent = p.displayName || "Member";
+      $("profPhone").textContent = p.phoneNumber || "-";
+      $("profUid").textContent = `UID: ${state.user.uid}`;
+      $("profBal").textContent = `${fmtUsd(avail)} (${fmtBdt(avail)})`;
+      $("profLife").textContent = fmtUsd(life);
+    }
+
+    function closeTaskModal() {
+      clearInterval(state.timerId); state.timerId = null; state.activeTask = null;
+      $("taskModal").classList.remove("show");
+    }
+
+    function openTaskModal(task) {
+      if (state.profile?.isSuspended) return toast("অ্যাকাউন্ট সাসপেন্ড রয়েছে।");
+      if (getTodayStats().remaining <= 0) return toast("আজকের টাস্ক সীমা শেষ।");
+      clearInterval(state.timerId);
+      state.activeTask = task; state.destOpenedAt = 0;
+      $("tmWorkView").classList.remove("hidden"); $("tmResultView").classList.add("hidden");
+      $("tmSponsor").textContent = task.sponsorName || "Sponsored";
+      $("tmTitle").textContent = task.title || "Sponsored Task";
+      $("tmInstructions").textContent = task.instructions || "অ্যাড খুলে কমপক্ষে ৫ সেকেন্ড অপেক্ষা করে ভেরিফাই করুন।";
+      $("tmProgressWrap").classList.add("hidden"); $("tmProgressFill").style.width = "0%";
+      $("tmOpenBtn").disabled = false; $("tmVerifyBtn").disabled = true;
+      $("tmVerifyBtn").textContent = "ভেরিফিকেশন সম্পন্ন করুন";
+      $("taskModal").classList.add("show");
+    }
+
+    $("tmOpenBtn").addEventListener("click", () => {
+      if (!state.activeTask) return;
+      try { window.open(state.activeTask.url || state.activeTask.targetUrl || "https://t.me/az_incame", "_blank", "noopener,noreferrer"); } catch {}
+      state.destOpenedAt = Date.now();
+      $("tmOpenBtn").disabled = true; $("tmProgressWrap").classList.remove("hidden");
+      state.timerId = setInterval(() => {
+        const el = Date.now() - state.destOpenedAt;
+        $("tmProgressFill").style.width = `${Math.min(100, (el / 5000) * 100)}%`;
+        const left = Math.max(0, Math.ceil((5000 - el) / 1000));
+        if (left > 0) $("tmVerifyBtn").textContent = `অপেক্ষা করুন (${left}s)...`;
+        else { clearInterval(state.timerId); $("tmVerifyBtn").disabled = false; $("tmVerifyBtn").textContent = "ভেরিফিকেশন সম্পন্ন করুন"; }
+      }, 200);
+    });
+
+    $("tmVerifyBtn").addEventListener("click", async () => {
+      if (!state.activeTask || !state.user || Date.now() - state.destOpenedAt < 4500) return toast("অন্তত ৫ সেকেন্ড অপেক্ষা করুন।");
+      const task = state.activeTask, rw = Number(task.rewardUsd ?? state.settings.defaultRewardUsd ?? 0.05);
+      const td = todayDhaka(), limit = Number(state.settings.dailyTaskLimit || 20);
+      $("tmVerifyBtn").disabled = true; showLoad(true);
+      try {
+        await runTransaction(db, async (tx) => {
+          const uRef = doc(db, "users", state.user.uid), uSnap = await tx.get(uRef);
+          if (!uSnap.exists()) throw new Error("প্রোফাইল পাওয়া যায়নি।");
+          const u = uSnap.data();
+          if (u.isSuspended) throw new Error("অ্যাকাউন্ট সাসপেন্ড রয়েছে।");
+          const cnt = u.lastTaskDateDhaka === td ? Number(u.todayCompletedCount || 0) : 0;
+          const earn = u.lastTaskDateDhaka === td ? Number(u.todayEarningsUsd || 0) : 0;
+          if (cnt >= limit) throw new Error("আজকের সীমা শেষ হয়েছে।");
+
+          tx.update(uRef, {
+            availableBalanceUsd: Number((Number(u.availableBalanceUsd || 0) + rw).toFixed(4)),
+            totalEarningsUsd: Number((Number(u.totalEarningsUsd || 0) + rw).toFixed(4)),
+            todayCompletedCount: cnt + 1, todayEarningsUsd: Number((earn + rw).toFixed(4)), lastTaskDateDhaka: td
+          });
+          tx.set(doc(collection(db, "completions")), { uid: state.user.uid, taskId: task.id, rewardUsd: rw, dateDhaka: td, createdAt: serverTimestamp() });
+          tx.set(doc(collection(db, "transactions")), { uid: state.user.uid, title: task.title || "Task Reward", amountUsd: rw, status: "completed", dateDhaka: td, createdAt: serverTimestamp() });
+        });
+        $("tmWorkView").classList.add("hidden"); $("tmResultView").classList.remove("hidden");
+        $("tmRewardText").textContent = `+${fmtUsd(rw)} (${fmtBdt(rw)})`;
+      } catch (err) {
+        toast(err?.message || "ভেরিফিকেশন ব্যর্থ।"); $("tmVerifyBtn").disabled = false;
+      } finally { showLoad(false); }
+    });
+
+    $("tmNextBtn").addEventListener("click", () => {
+      if (getTodayStats().remaining <= 0 || !state.tasks.length) return closeTaskModal();
+      const idx = state.tasks.findIndex(t => t.id === state.activeTask?.id);
+      openTaskModal(state.tasks[(idx + 1) % state.tasks.length]);
+    });
+    $("tmCloseBtn").addEventListener("click", closeTaskModal);
+    $("tmDoneCloseBtn").addEventListener("click", closeTaskModal);
+
+    $("btnClaimDaily").addEventListener("click", async () => {
+      if (!state.user || state.profile?.isSuspended) return;
+      const td = todayDhaka(), rw = 0.01; showLoad(true);
+      try {
+        await runTransaction(db, async (tx) => {
+          const uRef = doc(db, "users", state.user.uid), uSnap = await tx.get(uRef);
+          const u = uSnap.data();
+          if (!uSnap.exists() || u.isSuspended) throw new Error("বোনাস নেওয়া সম্ভব নয়।");
+          if (u.lastCheckInDateDhaka === td) throw new Error("আজকের বোনাস নেওয়া হয়েছে।");
+          const earn = u.lastTaskDateDhaka === td ? Number(u.todayEarningsUsd || 0) : 0;
+          tx.update(uRef, {
+            availableBalanceUsd: Number((Number(u.availableBalanceUsd || 0) + rw).toFixed(4)),
+            totalEarningsUsd: Number((Number(u.totalEarningsUsd || 0) + rw).toFixed(4)),
+            todayEarningsUsd: Number((earn + rw).toFixed(4)), lastTaskDateDhaka: td, lastCheckInDateDhaka: td
+          });
+          tx.set(doc(collection(db, "transactions")), { uid: state.user.uid, title: "ডেইলি বোনাস", amountUsd: rw, status: "completed", dateDhaka: td, createdAt: serverTimestamp() });
+        });
+        toast("+$0.01 ডেইলি বোনাস যুক্ত হয়েছে!");
+      } catch (err) { toast(err?.message || "ব্যর্থ হয়েছে।"); } finally { showLoad(false); }
+    });
+
+    document.querySelectorAll("#methodChips .chip").forEach(c => c.addEventListener("click", () => {
+      document.querySelectorAll("#methodChips .chip").forEach(x => x.classList.remove("active"));
+      c.classList.add("active"); state.withdrawMethod = c.dataset.method;
+    }));
+
+    $("withdrawForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.user || state.profile?.isSuspended) return;
+      const acc = $("wAccount").value.trim(), amt = Number($("wAmount").value);
+      const minW = Number(state.settings.minWithdrawalUsd || 1.0), rate = Number(state.settings.usdToBdtRate || 120);
+      if (acc.length < 6) return toast("সঠিক পেমেন্ট নম্বর বা ID দিন।");
+      if (!Number.isFinite(amt) || amt < minW) return toast(`সর্বনিম্ন উত্তোলন ${fmtUsd(minW)}`);
+
+      showLoad(true);
+      try {
+        await runTransaction(db, async (tx) => {
+          const uRef = doc(db, "users", state.user.uid), uSnap = await tx.get(uRef), u = uSnap.data();
+          if (!uSnap.exists() || u.isSuspended) throw new Error("অনুমোদিত নয়।");
+          const avail = Number(u.availableBalanceUsd || 0);
+          if (avail < amt) throw new Error("পর্যাপ্ত ব্যালেন্স নেই।");
+          tx.update(uRef, { availableBalanceUsd: Number((avail - amt).toFixed(4)), pendingBalanceUsd: Number((Number(u.pendingBalanceUsd || 0) + amt).toFixed(4)) });
+          tx.set(doc(collection(db, "withdrawals")), {
+            uid: state.user.uid, displayName: u.displayName || "Member", phoneNumber: u.phoneNumber || "",
+            method: state.withdrawMethod, accountNumber: acc, amountUsd: amt, amountBdt: Number((amt * rate).toFixed(2)),
+            status: "pending", createdAt: serverTimestamp()
+          });
+          tx.set(doc(collection(db, "transactions")), { uid: state.user.uid, title: `${state.withdrawMethod} উত্তোলন`, amountUsd: -amt, status: "pending", createdAt: serverTimestamp() });
+        });
+        $("withdrawForm").reset(); toast("উত্তোলন অনুরোধ পাঠানো হয়েছে!");
+      } catch (err) { toast(err?.message || "ব্যর্থ হয়েছে।"); } finally { showLoad(false); }
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => nav(b.dataset.target)));
+    $("btnQuickWithdraw").addEventListener("click", () => nav("view-wallet"));
+    $("btnSeeAllTasks").addEventListener("click", () => nav("view-tasks"));
+    $("btnCopyUid").addEventListener("click", () => {
+      if (state.user?.uid) { navigator.clipboard?.writeText(state.user.uid).catch(() => {}); toast("UID কপি হয়েছে!"); }
+    });
+    $("btnLogout").addEventListener("click", async () => { clearListeners(); await signOut(auth); toast("লগআউট সম্পন্ন।"); });
+
+    onAuthStateChanged(auth, (user) => {
+      state.user = user || null;
+      showLoad(false);
+      if (!user) {
+        clearListeners(); state.profile = null;
+        $("authScreen").classList.remove("hidden"); $("appMain").classList.add("hidden"); $("bottomNav").classList.add("hidden");
+        return;
+      }
+      enterAppImmediately(user);
+      if (!isRegistering) ensureUserProfileBg(user);
+      attachListeners(user.uid);
+    });
+  </script>
+</body>
+</html>
